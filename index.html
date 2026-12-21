@@ -43,8 +43,15 @@ input{width:100%;padding:9px 45px 9px 16px;font-size:25px;font-weight:550}
 .banner{padding:22px 26px;background:#eaf7e9;color:#1a5921}
 .banner strong{font-size:32px;font-weight:600;letter-spacing:-.03em}
 #out,details{margin:0 26px}
-.row{display:grid;grid-template-columns:1.65fr 1fr .9fr;gap:5px;min-height:56px;border-bottom:1px solid var(--line);font-weight:500}
+.row{display:grid;grid-template-columns:.86fr .82fr 1fr 1fr;gap:4px;min-height:56px;border-bottom:1px solid var(--line);font-weight:500}
 .row>*+*{text-align:right}
+.row>:nth-child(-n+2){text-align:center}
+.badge{justify-self:center;width:min(100%,68px);border-radius:9px;line-height:33px;font-size:18px;font-weight:700}
+.lv0{background:#e3f6e3;color:#176521}
+.lv1{background:#e4f1ff;color:#184f94}
+.lv2{background:#efeaff;color:#5935a1}
+.lv3{background:#ffedd9;color:#893e05}
+.passes{font-size:24px;font-weight:700;line-height:1.2}
 .row b{font-size:19px;font-weight:550}
 .row.head{font-size:13px;color:var(--muted);min-height:48px;font-weight:400}
 .delta{font-size:14px;color:var(--muted)}
@@ -150,7 +157,7 @@ function render(){
  calculate(data[w][e],target).forEach(({rate,rounded,nearest,matches},i)=>{
  const level=t('Level '+levels[i],levels[i]+' 级');
  for(const {n,total} of matches){
- rows+='<div class="row"><span>'+level+' × '+n+t(n===1?' pass':' passes',' 遍')+'</span><b>'+pct(total)+'</b><span class="delta">'+delta(total,target)+'</span></div>';
+ rows+='<div class="row"><span class="badge lv'+i+'">'+levels[i]+'</span><strong class="passes">'+n+'</strong><b>'+pct(total)+'</b><span class="delta">'+delta(total,target)+'</span></div>';
  }
  const total=rate*nearest;
  let reason='';
@@ -159,7 +166,7 @@ function render(){
  const caption=rounded!==nearest?t('Rounded to '+rounded+', limited to '+nearest,'四舍五入为 '+rounded+' 遍，按限制取 '+nearest+' 遍'):t('Rounded to '+nearest,'四舍五入为 '+nearest+' 遍');
  why+='<p><b>'+level+'</b> · '+pct(rate)+t(' per pass',' / 遍')+'<br>'+caption+' · '+pct(total)+' ('+delta(total,target)+')<br>'+reason+'</p>';
  });
- $('out').innerHTML=rows?'<div class="row head"><span>'+t('Level × passes','等级 × 遍数')+'</span><span>'+t('Total','总覆盖率')+'</span><span>'+t('Deviation','偏差')+'</span></div>'+rows:empty(t('No matching combination found.','未找到符合条件的组合。'));
+ $('out').innerHTML=rows?'<div class="row head"><span>'+t('Level','等级')+'</span><span>'+t('Passes','遍数')+'</span><span>'+t('Total','总覆盖率')+'</span><span>'+t('Deviation','偏差')+'</span></div>'+rows:empty(t('No matching combination found.','未找到符合条件的组合。'));
  $('why').innerHTML=why;
 }
 energies();language();
