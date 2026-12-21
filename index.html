@@ -36,7 +36,7 @@ small,.sub,footer{color:var(--muted);font-size:14px}
 .entry{position:relative;margin-top:12px}
 input{width:100%;padding:9px 45px 9px 16px;font-size:25px;font-weight:550}
 .entry span{position:absolute;top:50%;right:16px;transform:translateY(-50%);color:var(--muted);font-size:21px}
-#quick{grid-template-columns:repeat(6,1fr);font-size:14px}
+#quick{grid-template-columns:repeat(7,1fr);font-size:14px;gap:5px}
 #quick button{min-height:40px}
 #err{color:#a53922;font-size:14px;margin-top:6px}
 #err:empty{display:none}
@@ -103,7 +103,8 @@ function calculate(rates,target){
    const total=n*rate;
    if(total<=10000 && Math.abs(total-target)*5<=target)matches.push({n,total});
   }
-  return {rate,rounded,nearest,matches};
+  const best=matches.reduce((a,b)=>!a||Math.abs(b.total-target)<=Math.abs(a.total-target)?b:a,null);
+  return {rate,rounded,nearest,matches,best};
  });
 }
 const pct=v=>(v/100).toFixed(2)+'%';
@@ -128,7 +129,7 @@ buttons('wave',[1550,1927],' nm',w,v=>{
  w=v;select('wave',w);if(!data[w][e])e=null;
  energies();render();
 });
-buttons('quick',[5,10,15,20,25,30],'%',null,v=>{$('target').value=v;render()});
+buttons('quick',[5,9,10,11,14,15,20,23,25,26,30,35,40,50],'%',null,v=>{$('target').value=v;render()});
 $('target').oninput=render;
 $('target').onkeydown=ev=>{if(ev.key==='Enter')ev.target.blur()};
 function language(){
@@ -153,10 +154,11 @@ function render(){
  if(!valid||!e){
  $('out').innerHTML=empty(!e?t('Select an energy.','请选择能量。'):t('Enter a target coverage.','请输入目标覆盖率。'));return;
  }
- let rows='',why='<p>'+t('Total = coverage per pass × passes. Deviation = (total − target) ÷ target. All counts from 1 to 10 within ±20% are shown, up to 100% total.','总覆盖率 = 单遍覆盖率 × 遍数。偏差 =（总覆盖率 − 目标覆盖率）÷ 目标覆盖率。显示 1 至 10 遍内偏差不超过 ±20% 且总覆盖率不超过 100% 的所有组合。')+'</p>';
- calculate(data[w][e],target).forEach(({rate,rounded,nearest,matches},i)=>{
+ let rows='',why='<p>'+t('Total = coverage per pass × passes. Deviation = (total − target) ÷ target. Each level shows the closest match within ±20%, using 1–10 passes and up to 100% total. Ties round up.','总覆盖率 = 单遍覆盖率 × 遍数。偏差 =（总覆盖率 − 目标覆盖率）÷ 目标覆盖率。每级仅显示 1 至 10 遍内偏差不超过 ±20%、总覆盖率不超过 100% 且最接近目标的组合。偏差绝对值相同时取较多遍数。')+'</p>';
+ calculate(data[w][e],target).forEach(({rate,rounded,nearest,matches,best},i)=>{
  const level=t('Level '+levels[i],levels[i]+' 级');
- for(const {n,total} of matches){
+ if(best){
+ const {n,total}=best;
  rows+='<div class="row"><span class="badge lv'+i+'">'+levels[i]+'</span><strong class="passes">'+n+'</strong><b>'+pct(total)+'</b><span class="delta">'+delta(total,target)+'</span></div>';
  }
  const total=rate*nearest;
@@ -165,6 +167,9 @@ function render(){
  else if(total>10000)reason=t('This count exceeds 100%.','该遍数的总覆盖率超过 100%。');
  const caption=rounded!==nearest?t('Rounded to '+rounded+', limited to '+nearest,'四舍五入为 '+rounded+' 遍，按限制取 '+nearest+' 遍'):t('Rounded to '+nearest,'四舍五入为 '+nearest+' 遍');
  why+='<p><b>'+level+'</b> · '+pct(rate)+t(' per pass',' / 遍')+'<br>'+caption+' · '+pct(total)+' ('+delta(total,target)+')<br>'+reason+'</p>';
+ if(matches.length>1){
+ why+='<p>'+t('Other matches for '+level,level+'的其他组合')+'<br>'+matches.filter(m=>m!==best).map(m=>'<span class="alternative">'+m.n+t(m.n===1?' pass':' passes',' 遍')+' · '+pct(m.total)+' ('+delta(m.total,target)+')</span>').join('<br>')+'</p>';
+ }
  });
  $('out').innerHTML=rows?'<div class="row head"><span>'+t('Level','等级')+'</span><span>'+t('Passes','遍数')+'</span><span>'+t('Total','总覆盖率')+'</span><span>'+t('Deviation','偏差')+'</span></div>'+rows:empty(t('No matching combination found.','未找到符合条件的组合。'));
  $('why').innerHTML=why;
